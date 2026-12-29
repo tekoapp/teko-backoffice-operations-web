@@ -2,6 +2,7 @@
 # Publica el paquete en GitHub Packages (privado) con GITHUB_TOKEN, más tag y GitHub Release.
 # El commit de release (CHANGELOG.md y package.json) necesita el secreto GH_TOKEN porque las ramas están protegidas;
 # sin él se saltea ese commit con un aviso y el release sigue (la versión la llevan los tags).
+# Mientras no exista un tag v* no publica nada: la 0.1.0 se publica a mano y se etiqueta v0.1.0.
 # Interruptores (variables de org o repo; ausente = encendido): ver README, "GitHub Actions".
 name: Release
 
@@ -51,6 +52,11 @@ jobs:
       - name: semantic-release
         id: release
         run: |
+          if ! node scripts/has-release-tag.mjs; then
+            echo "::warning title=Falta la primera versión::Sin tag v* no se publica; ver README, Publicación."
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           before="$(git tag --points-at HEAD)"
           pnpm exec semantic-release
           after="$(git tag --points-at HEAD)"
