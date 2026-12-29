@@ -10,6 +10,7 @@ const script = join(import.meta.dirname, 'has-release-tag.mjs');
 let repo;
 const git = (...args) =>
   execFileSync(
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- git del entorno de desarrollo o del runner
     'git',
     ['-c', 'user.name=prueba', '-c', 'user.email=prueba@example.test', '-c', 'commit.gpgsign=false']
       .concat(['-c', 'tag.gpgsign=false', '-c', 'core.hooksPath=none'])
