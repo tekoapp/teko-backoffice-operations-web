@@ -1,4 +1,4 @@
-# Informe de pruebas: teko-backoffice-operacion-web
+# Informe de pruebas: teko-backoffice-operations-web
 
 | Dato          | Valor                                                     |
 | ------------- | --------------------------------------------------------- |
@@ -57,5 +57,17 @@ Cambio verificado: `release.yml` no publica sin un tag `v*`.
 - Con semantic-release en modo de prueba sobre un repositorio temporal: sin tag calcula `1.0.0`; con `v0.1.0` no
   publica en ninguna de las tres ramas, y un `feat` posterior en `develop` calcula `0.2.0-beta.1`.
 - El workflow no se ejecutó en GitHub Actions.
+
+Veredicto: APROBADO.
+
+## Cuarta corrida: nombres en inglés
+
+Rama / commit: develop / a54ed09. Windows 11, Node 24.24.0, pnpm 12.29.0, sin Docker.
+
+Cambio verificado: módulos, rutas, paquetes e identificadores pasan a inglés.
+
+typecheck, lint (0 errores, 0 advertencias), format check, build, build:remote, presupuesto de tamaño y verify:forbidden en verde.
+
+Totales: 13 pasaron, 0 fallaron, de 13 (3 archivos; líneas 100%).
 
 Veredicto: APROBADO.
