@@ -1,5 +1,5 @@
 {
-  "name": "@tekoapp/teko-backoffice-operacion-web",
+  "name": "@tekoapp/teko-backoffice-operations-web",
   "version": "0.1.0",
   "description": "TekoApp Backoffice: micro frontend de Operación",
   "license": "SEE LICENSE IN LICENSE",
@@ -102,6 +102,6 @@
   "prettier": "@konnectere/prettier-config",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tekoapp/teko-backoffice-operacion-web.git"
+    "url": "git+https://github.com/tekoapp/teko-backoffice-operations-web.git"
   }
 }

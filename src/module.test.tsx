@@ -6,35 +6,35 @@ import {
 } from '@konnectere/contracts';
 import { describe, expect, it } from 'vitest';
 import { getHttpClient } from './api/client';
-import { operacionModule } from './module';
+import { operationsModule } from './module';
 
 const context = (locale: string): ModuleContext => ({
-  http: createFetchHttpClient({ moduleId: 'operacion' }),
+  http: createFetchHttpClient({ moduleId: 'operations' }),
   env: {},
   events: createEventBus(),
   session: { current: () => null, can: () => false, subscribe: () => () => undefined },
   i18n: { locale },
 });
 
-describe('manifest operacionModule', () => {
+describe('manifest operationsModule', () => {
   it('cumple el contrato: id, basePath y rutas relativas', () => {
-    expect(() => moduleSchema.parse(operacionModule)).not.toThrow();
-    expect(operacionModule).toMatchObject({ id: 'operacion', basePath: '/operacion' });
-    const paths = operacionModule.routes.private.map((r) => r.path ?? '(index)');
+    expect(() => moduleSchema.parse(operationsModule)).not.toThrow();
+    expect(operationsModule).toMatchObject({ id: 'operations', basePath: '/operations' });
+    const paths = operationsModule.routes.private.map((r) => r.path ?? '(index)');
     expect(paths.every((p) => !p.startsWith('/'))).toBe(true);
   });
 
   it('protege la entrada del menú con teko:dashboard.read', () => {
-    const [item] = operacionModule.navigation;
+    const [item] = operationsModule.navigation;
 
-    expect(item).toMatchObject({ path: '/operacion', permission: 'teko:dashboard.read' });
-    expect(operacionModule.permissions).toContain('teko:dashboard.read');
+    expect(item).toMatchObject({ path: '/operations', permission: 'teko:dashboard.read' });
+    expect(operationsModule.permissions).toContain('teko:dashboard.read');
   });
 
-  it('al iniciar usa el cliente HTTP con base /api/operacion/v1', async () => {
-    await operacionModule.init?.(context('es'));
+  it('al iniciar usa el cliente HTTP con base /api/operations/v1', async () => {
+    await operationsModule.init?.(context('es'));
 
-    expect(getHttpClient().baseUrl).toBe('/api/operacion/v1');
+    expect(getHttpClient().baseUrl).toBe('/api/operations/v1');
   });
 
   it.each([
@@ -42,8 +42,8 @@ describe('manifest operacionModule', () => {
     ['en', 'Operations'],
     ['pt', 'Operación'],
   ])('al iniciar etiqueta el menú según el idioma %s', async (locale, label) => {
-    await operacionModule.init?.(context(locale));
+    await operationsModule.init?.(context(locale));
 
-    expect(operacionModule.navigation[0]?.label).toBe(label);
+    expect(operationsModule.navigation[0]?.label).toBe(label);
   });
 });

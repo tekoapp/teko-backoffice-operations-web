@@ -6,19 +6,19 @@ import {
   generatedRoutes,
   initGenerated,
 } from './generated';
-import { operacionMessages } from './i18n/messages';
+import { operationsMessages } from './i18n/messages';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { PAGE_PERMISSION } from './permissions';
 
-export const BASE_PATH = '/operacion';
+export const BASE_PATH = '/operations';
 const DEFAULT_LOCALE = 'es';
 
 /** Navegación del módulo: la entrada del grupo, con las pantallas generadas por `knx:crud` como hijas. */
 function buildNavigation(locale: string): NavItem[] {
-  const { es, ...others } = operacionMessages.messages;
+  const { es, ...others } = operationsMessages.messages;
   return [
     {
-      id: 'operacion',
+      id: 'operations',
       label: (others[locale] ?? es)?.['nav.group'] ?? 'Operación',
       path: BASE_PATH,
       icon: 'briefcase',
@@ -29,9 +29,9 @@ function buildNavigation(locale: string): NavItem[] {
   ];
 }
 
-/** Manifest del MFE `operacion` (basePath `/operacion`, BFF `/api/operacion/v1`). */
-export const operacionModule: KonnectereModule = defineModule({
-  id: 'operacion',
+/** Manifest del MFE `operations` (basePath `/operations`, BFF `/api/operations/v1`). */
+export const operationsModule: KonnectereModule = defineModule({
+  id: 'operations',
   displayName: 'Operación',
   version: __MODULE_VERSION__,
   basePath: BASE_PATH,
@@ -42,12 +42,12 @@ export const operacionModule: KonnectereModule = defineModule({
     setHttpClient(ctx.http);
     initGenerated(ctx);
     // El manifest se crea al importar (sin locale): al iniciar se re-etiqueta la navegación.
-    operacionModule.navigation.splice(
+    operationsModule.navigation.splice(
       0,
-      operacionModule.navigation.length,
+      operationsModule.navigation.length,
       ...buildNavigation(ctx.i18n?.locale ?? DEFAULT_LOCALE),
     );
   },
 });
 
-export default operacionModule;
+export default operationsModule;
