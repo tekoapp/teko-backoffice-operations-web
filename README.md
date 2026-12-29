@@ -1,28 +1,52 @@
 # teko-backoffice-operacion-web
 
-Micro frontend del módulo `operacion` (basePath `/operacion`). Habla con su BFF (`/api/operacion/v1`) con el `http` del
-`ModuleContext` (cookie de sesión + CSRF). Nace vacío desde la plantilla `mfe-web` de platform: las pantallas se generan
-desde el OpenAPI del sistema.
+Micro frontend del grupo **Operación** del backoffice de TekoApp (basePath `/operacion`, permiso de entrada `teko:dashboard.read`).
+Se publica como `@tekoapp/teko-backoffice-operacion-web` en GitHub Packages (privado) y lo compone `teko-backoffice-shell`.
+Hoy tiene una pantalla provisoria; las pantallas del grupo se suman en `src/`.
 
-## Generar las pantallas
+## Piezas
 
-Desde platform (ver `docs/guide/crud.md`):
+- `src/module.tsx`: manifest (navegación, rutas, permisos).
+- `src/api/client.ts`: cliente HTTP con base `/api/operacion/v1` (core-bff).
+- `src/i18n/messages.ts`: textos es/en (namespace `operacion`).
+- `src/generated/`: salida de `pnpm knx:crud` (marcador vacío hasta usarlo).
 
-```bash
-pnpm knx:crud --openapi <url|archivo> --module operacion --resources all --out <este repo> --proxy <repo operacion-bff>
-```
+## Correr en local
 
-Escribe `src/generated/` (lista, detalle, alta/edición, baja, i18n, mocks MSW y tests) y reemplaza el marcador vacío
-`src/generated/index.ts`. El manifest (`src/module.tsx`) ya integra `generatedRoutes`, `generatedNavigation(locale)`,
-`GENERATED_PERMISSIONS` e `initGenerated(ctx)`. Personalizar en `src/generated/<recurso>/<recurso>.overrides.tsx` (nunca se
-pisa). En CI: `pnpm knx:crud --check --out .` falla si lo generado quedó atrás del OpenAPI.
-
-## Desarrollo
+Requiere Node 24 (`.nvmrc`) y pnpm 12.29.0. No necesita token: no instala nada de GitHub Packages.
 
 ```bash
-pnpm install
-pnpm typecheck && pnpm test && pnpm build
+pnpm install --frozen-lockfile
+pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build
+pnpm dev   # remote de Module Federation en http://localhost:5174
 ```
 
-El shell lo registra como `operacionModule` (build-time, `src/modules/registry.ts`); publicar el paquete antes del
-primer `pnpm install` del shell.
+Para verlo dentro del shell antes de publicarlo: `pnpm build && pnpm pack` y, en el shell, apuntar temporalmente la
+dependencia `@tekoapp/operacion-web` al `.tgz` (sin commitear).
+
+## Publicación
+
+`release.yml` publica con semantic-release: `develop` -> `beta`, `qa` -> `next`, `master` -> `latest`. La primera
+versión (`0.1.0`, la que fija el shell) se publica a mano y se etiqueta `v0.1.0` para que semantic-release continúe
+desde ahí:
+
+```bash
+pnpm build
+npm_config_//npm.pkg.github.com/:_authToken="$(gh auth token)" pnpm publish --no-git-checks
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+## GitHub Actions
+
+| Variable                                                                 | Apaga (con `false`)                               | Sin definir                     |
+| ------------------------------------------------------------------------ | ------------------------------------------------- | ------------------------------- |
+| `ACTIONS_ENABLED`                                                        | todos los jobs                                    | encendido                       |
+| `ACTIONS_ON_PRIVATE`                                                     | (con `true` permite correr si el repo es privado) | en privado no corre nada        |
+| `SECURITY_SCAN_ENABLED`                                                  | gitleaks, Trivy, jscpd, CodeQL, dependency-review | encendido                       |
+| `RELEASE_ENABLED`                                                        | release y publicación del paquete                 | encendido                       |
+| `MFE_NOTIFY_ENABLED`                                                     | **al revés**: solo con `true` avisa al shell      | apagado                         |
+| `MFE_SHELL_REPO`                                                         | (no apaga) repo del shell a avisar                | `tekoapp/teko-backoffice-shell` |
+| `SECURITY_CODEQL`, `SECURITY_DEPENDENCY_REVIEW`, `SECURITY_SARIF_UPLOAD` | con `true` los activa en privado                  | solo en público                 |
+
+Secretos: `GH_TOKEN` (opcional; sin él el release no commitea `CHANGELOG.md`/`package.json`), `MFE_DISPATCH_TOKEN`
+(Contents: write sobre el shell, solo si se enciende el aviso). La publicación usa `GITHUB_TOKEN`.

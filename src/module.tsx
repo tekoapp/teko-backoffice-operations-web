@@ -1,42 +1,45 @@
 import { defineModule, type KonnectereModule, type NavItem } from '@konnectere/contracts';
+import { setHttpClient } from './api/client';
 import {
   GENERATED_PERMISSIONS,
   generatedNavigation,
   generatedRoutes,
   initGenerated,
 } from './generated';
+import { operacionMessages } from './i18n/messages';
+import { PlaceholderPage } from './pages/PlaceholderPage';
+import { PAGE_PERMISSION } from './permissions';
 
 export const BASE_PATH = '/operacion';
 const DEFAULT_LOCALE = 'es';
 
-/** Navegación del módulo: un grupo con las pantallas generadas por `knx:crud` (una entrada por recurso con listado). */
+/** Navegación del módulo: la entrada del grupo, con las pantallas generadas por `knx:crud` como hijas. */
 function buildNavigation(locale: string): NavItem[] {
+  const { es, ...others } = operacionMessages.messages;
   return [
     {
       id: 'operacion',
-      label: 'Operacion',
+      label: (others[locale] ?? es)?.['nav.group'] ?? 'Operación',
       path: BASE_PATH,
       icon: 'briefcase',
       order: 100,
+      permission: PAGE_PERMISSION,
       children: generatedNavigation(locale),
     },
   ];
 }
 
-/**
- * Manifest del MFE `operacion` (basePath `/operacion`, BFF `/api/operacion/v1`). Nace vacío: las pantallas salen de
- * `pnpm knx:crud --openapi <url|archivo> --module operacion --resources all --out <este repo>` (src/generated/). Las
- * pantallas propias se suman a `routes.private` y a la navegación junto a las generadas.
- */
+/** Manifest del MFE `operacion` (basePath `/operacion`, BFF `/api/operacion/v1`). */
 export const operacionModule: KonnectereModule = defineModule({
   id: 'operacion',
-  displayName: 'Operacion',
+  displayName: 'Operación',
   version: __MODULE_VERSION__,
   basePath: BASE_PATH,
-  permissions: [...GENERATED_PERMISSIONS],
+  permissions: [PAGE_PERMISSION, ...GENERATED_PERMISSIONS],
   navigation: buildNavigation(DEFAULT_LOCALE),
-  routes: { private: [...generatedRoutes] },
+  routes: { private: [{ index: true, element: <PlaceholderPage /> }, ...generatedRoutes] },
   init(ctx) {
+    setHttpClient(ctx.http);
     initGenerated(ctx);
     // El manifest se crea al importar (sin locale): al iniciar se re-etiqueta la navegación.
     operacionModule.navigation.splice(

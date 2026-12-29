@@ -29,6 +29,9 @@ export default defineConfig({
       },
     }),
   ],
+  // Puerto de desarrollo del remote (`pnpm dev`).
+  server: { port: 5174, strictPort: true },
+  preview: { port: 5174, strictPort: true },
   define: { __MODULE_VERSION__: JSON.stringify(pkg.version) },
   build: {
     outDir: 'dist-remote',

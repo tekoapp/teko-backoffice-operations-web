@@ -1,8 +1,8 @@
 {
   "name": "@tekoapp/teko-backoffice-operacion-web",
   "version": "0.1.0",
-  "description": "Micro frontend de operacion: pantallas generadas con knx:crud desde el OpenAPI del sistema",
-  "license": "MIT",
+  "description": "TekoApp Backoffice: micro frontend de Operación",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {
@@ -29,6 +29,7 @@
     "access": "restricted"
   },
   "scripts": {
+    "dev": "vite --config vite.remote.config.ts",
     "build": "vite build && pnpm build:types",
     "build:types": "tsc -p tsconfig.build.json",
     "build:remote": "vite build --config vite.remote.config.ts",
@@ -98,5 +99,9 @@
     "vite": "8.4.2",
     "vitest": "5.1.2"
   },
-  "prettier": "@konnectere/prettier-config"
+  "prettier": "@konnectere/prettier-config",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tekoapp/teko-backoffice-operacion-web.git"
+  }
 }
