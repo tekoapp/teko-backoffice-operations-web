@@ -26,23 +26,28 @@ dependencia `@tekoapp/operacion-web` al `.tgz` (sin commitear).
 
 ## Publicación
 
-`release.yml` publica con semantic-release: `develop` -> `beta`, `qa` -> `next`, `master` -> `latest`. La primera
-versión (`0.1.0`, la que fija el shell) se publica a mano y se etiqueta `v0.1.0` para que semantic-release continúe
-desde ahí:
+`release.yml` publica con semantic-release: `develop` -> `beta`, `qa` -> `next`, `master` -> `latest`. Mientras no
+exista un tag `v*` no publica nada (lo controla `scripts/has-release-tag.mjs`): así la primera versión es la `0.1.0`
+que fija el shell y no una `1.0.0` automática.
+
+Primera publicación, en este orden:
+
+1. En la organización `tekoapp` (Settings -> Packages), permitir crear solo paquetes privados. Un paquete que se hace
+   público no puede volver a ser privado.
+2. Pushear `master`, `qa` y `develop`. El job de release termina con un aviso y sin publicar.
+3. Desde `master`, publicar a mano (el token necesita `write:packages`) y etiquetar:
 
 ```bash
-pnpm build
+pnpm install --frozen-lockfile && pnpm build
 env "npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token)" pnpm publish --no-git-checks
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-La visibilidad del paquete no la fija el código: GitHub Packages ignora `publishConfig.access`. Después de la primera
-publicación:
+4. Verificar que el paquete sea privado (`publishConfig.access` no lo decide en GitHub Packages):
+   `gh api /orgs/tekoapp/packages/npm/teko-backoffice-operacion-web --jq .visibility`.
+5. En "Manage Actions access" del paquete, dar lectura al repo `teko-backoffice-shell`.
 
-1. Verificar que sea privado:
-   `gh api /orgs/tekoapp/packages/npm/teko-backoffice-operacion-web --jq .visibility`. Si no lo es, cambiarlo en la
-   configuración del paquete.
-2. En "Manage Actions access" del paquete, dar lectura al repo `teko-backoffice-shell`.
+A partir de ahí semantic-release continúa desde `v0.1.0`.
 
 ## GitHub Actions
 

@@ -28,8 +28,7 @@ fix(auth): renovar sesión antes de expirar
 ## Correr en local
 
 ```bash
-nvm use            # Node 24
-corepack enable    # o instalar pnpm 12.29.0
+corepack enable    # Node 24 (.nvmrc); o instalar pnpm 12.29.0
 pnpm install
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
@@ -51,11 +50,10 @@ pnpm install
 
 En CI el token lo pone `actions/setup-node` (`registry-url` + `scope`) con `NODE_AUTH_TOKEN`.
 
-## Primer release de un paquete nuevo
+## Primer release del paquete
 
-Si el repo publica a GitHub Packages, el **primer** release crea el paquete. Si `master`, `qa` y `develop` publican a la
-vez, GitHub responde `409` en dos de ellas. Pushear **`master` primero** y, cuando su release termine, `qa` y `develop`.
-El paso de publicación reintenta con backoff exponencial (`scripts/publish-with-retry.mjs`), pero el orden evita el ruido.
+Mientras no exista un tag `v*`, `release.yml` no publica nada, así que las ramas se pueden pushear en cualquier orden.
+La versión `0.1.0` se publica a mano y se etiqueta `v0.1.0`: ver README, "Publicación".
 
 ## Antes de abrir el PR
 
