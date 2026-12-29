@@ -41,3 +41,21 @@ install --frozen-lockfile desde limpio en verde; build:remote y presupuesto de t
 Totales: 9 pasaron, 0 fallaron, de 9 (2 archivos; líneas 100%). Lint: sin errores ni advertencias.
 
 Veredicto: APROBADO CON OBSERVACIONES. Siguen abiertas las observaciones de la primera corrida.
+
+## Tercera corrida: segunda revisión
+
+Rama / commit: develop / 021cafc. Windows 11, Node 24.24.0, pnpm 12.29.0, sin Docker.
+
+Clon limpio con `--frozen-lockfile`: typecheck, lint (0 errores, 0 advertencias), format check, build, `build:remote`, presupuesto de tamaño,
+`verify:forbidden` y `pnpm audit` (nivel alto) en verde.
+
+Totales: 13 pasaron, 0 fallaron, de 13 (3 archivos; líneas 100%).
+
+Cambio verificado: `release.yml` no publica sin un tag `v*`.
+
+- `scripts/has-release-tag.test.mjs` (4 casos, nuevos): 2 fallaron antes del cambio y los 4 pasan después.
+- Con semantic-release en modo de prueba sobre un repositorio temporal: sin tag calcula `1.0.0`; con `v0.1.0` no
+  publica en ninguna de las tres ramas, y un `feat` posterior en `develop` calcula `0.2.0-beta.1`.
+- El workflow no se ejecutó en GitHub Actions.
+
+Veredicto: APROBADO.
