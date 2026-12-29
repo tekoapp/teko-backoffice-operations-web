@@ -7,8 +7,8 @@ import {
   initGenerated,
 } from './generated';
 import { operationsMessages } from './i18n/messages';
-import { PlaceholderPage } from './pages/PlaceholderPage';
-import { PAGE_PERMISSION } from './permissions';
+import { DashboardPage } from './dashboard/DashboardPage';
+import { PAGE_PERMISSION, PAYMENTS_AUDIT_PERMISSION } from './permissions';
 
 export const BASE_PATH = '/operations';
 const DEFAULT_LOCALE = 'es';
@@ -35,9 +35,9 @@ export const operationsModule: KonnectereModule = defineModule({
   displayName: 'Operación',
   version: __MODULE_VERSION__,
   basePath: BASE_PATH,
-  permissions: [PAGE_PERMISSION, ...GENERATED_PERMISSIONS],
+  permissions: [PAGE_PERMISSION, PAYMENTS_AUDIT_PERMISSION, ...GENERATED_PERMISSIONS],
   navigation: buildNavigation(DEFAULT_LOCALE),
-  routes: { private: [{ index: true, element: <PlaceholderPage /> }, ...generatedRoutes] },
+  routes: { private: [{ index: true, element: <DashboardPage /> }, ...generatedRoutes] },
   init(ctx) {
     setHttpClient(ctx.http);
     initGenerated(ctx);

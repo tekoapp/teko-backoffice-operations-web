@@ -4,3 +4,6 @@ CHANGELOG.md
 pnpm-lock.yaml
 
 dist-remote
+dist-e2e
+playwright-report
+test-results
