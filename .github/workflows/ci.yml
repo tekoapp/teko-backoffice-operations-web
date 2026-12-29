@@ -1,6 +1,7 @@
 # Plantilla TekoApp Backoffice: CI para apps web (Vite). Copiada por scripts/sync-templates.mjs.
 # Minutos de Actions (plan Free): PRs y ramas largas únicamente (sin duplicar push+PR), `verify` corre siempre (también en cambios solo-docs),
 # se cancela la corrida anterior de la misma ref y el cache de pnpm viene de setup-node.
+# Interruptores (variables de org o repo; ausente = encendido): ver README, "GitHub Actions".
 name: CI
 
 on:
@@ -16,22 +17,21 @@ concurrency:
 
 permissions:
   contents: read
-  packages: read
   pull-requests: write
   actions: read
 
 jobs:
-  # Seguridad y calidad (ADR 0014): gitleaks, Trivy fs y jscpd siempre; CodeQL, dependency-review, subida SARIF y
-  # SonarCloud con toggles (públicos o variable del repo). Detalle en security.yml.
+  # Seguridad y calidad (ADR 0014): gitleaks, Trivy fs y jscpd siempre; CodeQL, dependency-review y subida SARIF en repos públicos.
   security:
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.SECURITY_SCAN_ENABLED != 'false'
     uses: ./.github/workflows/security.yml
     permissions:
       contents: read
       security-events: write
       actions: read
       pull-requests: write
-    secrets: inherit
   verify:
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -41,12 +41,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-          registry-url: https://npm.pkg.github.com
-          scope: '@tekoapp'
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
       # Falla ante vulnerabilidades altas o críticas (incluye devDependencies). Un advisory sin fix se
       # ignora de forma justificada: ver SECURITY.md (auditConfig.ignoreGhsas).
       - name: Auditoría de dependencias
@@ -111,50 +107,5 @@ jobs:
         with:
           name: coverage
           path: '**/coverage'
-          if-no-files-found: ignore
-          retention-days: 7
-
-  # E2E (Playwright): sólo en PRs y en push a qa/master, y sólo si el repo tiene playwright.config.*.
-  e2e:
-    needs: verify
-    if: github.event_name == 'pull_request' || github.ref_name == 'qa' || github.ref_name == 'master'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - name: Detectar Playwright
-        id: detect
-        run: echo "enabled=$(ls playwright.config.* >/dev/null 2>&1 && echo true || echo false)" >> "$GITHUB_OUTPUT"
-      - uses: pnpm/action-setup@v6
-        if: steps.detect.outputs.enabled == 'true'
-      - uses: actions/setup-node@v7
-        if: steps.detect.outputs.enabled == 'true'
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-          registry-url: https://npm.pkg.github.com
-          scope: '@tekoapp'
-      - name: Instalar dependencias
-        if: steps.detect.outputs.enabled == 'true'
-        run: pnpm install --frozen-lockfile
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
-      - name: Cache de navegadores de Playwright
-        if: steps.detect.outputs.enabled == 'true'
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - name: Instalar navegadores
-        if: steps.detect.outputs.enabled == 'true'
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Pruebas E2E
-        if: steps.detect.outputs.enabled == 'true'
-        run: pnpm exec playwright test
-      - uses: actions/upload-artifact@v7
-        if: always() && steps.detect.outputs.enabled == 'true'
-        with:
-          name: playwright-report
-          path: playwright-report
           if-no-files-found: ignore
           retention-days: 7

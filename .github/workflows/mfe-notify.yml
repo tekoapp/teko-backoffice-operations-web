@@ -1,8 +1,9 @@
 # Plantilla TekoApp Backoffice (SOLO MFEs, sync-templates --mfe): propaga al shell la versión recién publicada.
-# Corre cuando termina el workflow Release. Si el release subió la versión del package.json y el PR de origen pidió
+# Corre cuando termina el workflow Release. Si el release creó un tag de versión y el PR de origen pidió
 # la propagación con una palabra clave ([auto-merge], [mr]/[pr]; [skip]/[no-install] anula), envía
 # repository_dispatch (mfe-release) al shell. Sin palabra clave no hace nada. Ver ADR 0011.
-# Secret requerido: PACKAGES_TOKEN (PAT con scope repo). Variable opcional MFE_SHELL_REPO (default tekoapp/teko-backoffice-shell).
+# APAGADO por defecto: se enciende con la variable MFE_NOTIFY_ENABLED=true y requiere el secreto MFE_DISPATCH_TOKEN
+# (token con permiso Contents: write sobre el repo del shell). Variable opcional MFE_SHELL_REPO.
 name: MFE notify
 
 on:
@@ -16,11 +17,12 @@ permissions:
 
 jobs:
   notify:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true') && vars.MFE_NOTIFY_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      GH_TOKEN: ${{ secrets.MFE_DISPATCH_TOKEN }}
+      HAS_DISPATCH_TOKEN: ${{ secrets.MFE_DISPATCH_TOKEN != '' }}
       MFE_BRANCH: ${{ github.event.workflow_run.head_branch }}
       MFE_SHA: ${{ github.event.workflow_run.head_sha }}
       MFE_SHELL_REPO: ${{ vars.MFE_SHELL_REPO || 'tekoapp/teko-backoffice-shell' }}
@@ -32,16 +34,17 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - name: Detectar versión nueva (package.json antes y después del release)
+      - name: Detectar versión nueva (tag del release)
         id: version
         run: |
-          before="$(git show "$MFE_SHA:package.json" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).version))')"
-          after="$(node -p 'require("./package.json").version')"
-          echo "antes=$before después=$after"
-          if [ "$before" != "$after" ]; then echo "released=true" >> "$GITHUB_OUTPUT"; else echo "released=false" >> "$GITHUB_OUTPUT"; fi
-          echo "version=$after" >> "$GITHUB_OUTPUT"
+          version="$(git tag --contains "$MFE_SHA" --list 'v*' | sed 's/^v//' | sort -V | tail -n 1)"
+          if [ -n "$version" ]; then echo "released=true" >> "$GITHUB_OUTPUT"; else echo "released=false" >> "$GITHUB_OUTPUT"; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Aviso sin MFE_DISPATCH_TOKEN
+        if: env.HAS_DISPATCH_TOKEN != 'true'
+        run: echo "::warning title=Pendiente secreto MFE_DISPATCH_TOKEN::No se avisa al shell."
       - name: Notificar al shell
-        if: steps.version.outputs.released == 'true'
+        if: env.HAS_DISPATCH_TOKEN == 'true' && steps.version.outputs.released == 'true'
         env:
           MFE_RELEASED: ${{ steps.version.outputs.released }}
           MFE_VERSION: ${{ steps.version.outputs.version }}
