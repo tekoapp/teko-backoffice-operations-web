@@ -2,13 +2,15 @@
 
 Micro frontend del grupo **Operación** del backoffice de TekoApp (basePath `/operations`, permiso de entrada `teko:dashboard.read`).
 Se publica como `@tekoapp/teko-backoffice-operations-web` en GitHub Packages (debe quedar privado, ver "Publicación") y lo compone `teko-backoffice-shell`.
-Hoy tiene una pantalla provisoria; las pantallas del grupo se suman en `src/`.
+Su pantalla es el **Panel** (`/operations`): colas pendientes, actividad y, con `teko:payments-audit.read`, resumen y
+tendencia de pagos. Ver [docs/dashboard.md](docs/dashboard.md).
 
 ## Piezas
 
 - `src/module.tsx`: manifest (navegación, rutas, permisos).
 - `src/api/client.ts`: cliente HTTP con base `/api/operations/v1` (core-bff).
 - `src/i18n/messages.ts`: textos es/en (namespace `operations`).
+- `src/dashboard/`: pantalla del Panel, consultas y tipos del contrato.
 - `src/generated/`: salida de `pnpm knx:crud` (marcador vacío hasta usarlo).
 
 ## Correr en local
@@ -20,6 +22,12 @@ pnpm install --frozen-lockfile
 pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build
 pnpm dev   # remote de Module Federation en http://localhost:5174
 ```
+
+## Pruebas e2e
+
+`pnpm e2e` compila el harness (`e2e/harness`, un host mínimo que monta el módulo), lo sirve en el puerto 5310
+(`E2E_PORT` lo cambia) y corre Playwright con sesión y API simuladas. La primera vez: `pnpm exec playwright install chromium`.
+No corre en CI.
 
 Para verlo dentro del shell antes de publicarlo: `pnpm build && pnpm pack` y, en el shell, apuntar temporalmente la
 dependencia `@tekoapp/operations-web` al `.tgz` (sin commitear).

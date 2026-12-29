@@ -7,3 +7,6 @@ coverage
 .DS_Store
 .env.local
 dist-remote
+dist-e2e
+playwright-report
+test-results
