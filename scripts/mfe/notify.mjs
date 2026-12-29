@@ -10,7 +10,7 @@
 //   MFE_SHA            commit que disparó el workflow (para encontrar el PR mergeado)
 //   MFE_SHELL_REPO     owner/repo del shell (default <owner>/<name>-shell de la config)
 //   MFE_MODE           opcional: fuerza el modo (auto-merge|mr|skip), útil en corridas manuales
-//   GH_TOKEN           PACKAGES_TOKEN (scope repo) para despachar al shell; GITHUB_REPOSITORY del repo actual
+//   GH_TOKEN           token con Contents: write sobre el shell (secreto MFE_DISPATCH_TOKEN); GITHUB_REPOSITORY actual
 //   --dry-run          no despacha: imprime el payload
 //   --provider gitlab  variante GitLab: usa CI_API_V4_URL, CI_PROJECT_ID, CI_COMMIT_SHA, CI_COMMIT_BRANCH, MFE_BUMP_TOKEN
 //                      y dispara un pipeline del shell (MFE_SHELL_PROJECT, ej. grupo/teko-backoffice-shell, rama MFE_SHELL_REF)
