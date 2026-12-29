@@ -1,7 +1,7 @@
 # teko-backoffice-operacion-web
 
 Micro frontend del grupo **Operación** del backoffice de TekoApp (basePath `/operacion`, permiso de entrada `teko:dashboard.read`).
-Se publica como `@tekoapp/teko-backoffice-operacion-web` en GitHub Packages (privado) y lo compone `teko-backoffice-shell`.
+Se publica como `@tekoapp/teko-backoffice-operacion-web` en GitHub Packages (debe quedar privado, ver "Publicación") y lo compone `teko-backoffice-shell`.
 Hoy tiene una pantalla provisoria; las pantallas del grupo se suman en `src/`.
 
 ## Piezas
@@ -32,9 +32,17 @@ desde ahí:
 
 ```bash
 pnpm build
-npm_config_//npm.pkg.github.com/:_authToken="$(gh auth token)" pnpm publish --no-git-checks
+env "npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token)" pnpm publish --no-git-checks
 git tag v0.1.0 && git push origin v0.1.0
 ```
+
+La visibilidad del paquete no la fija el código: GitHub Packages ignora `publishConfig.access`. Después de la primera
+publicación:
+
+1. Verificar que sea privado:
+   `gh api /orgs/tekoapp/packages/npm/teko-backoffice-operacion-web --jq .visibility`. Si no lo es, cambiarlo en la
+   configuración del paquete.
+2. En "Manage Actions access" del paquete, dar lectura al repo `teko-backoffice-shell`.
 
 ## GitHub Actions
 
@@ -50,3 +58,7 @@ git tag v0.1.0 && git push origin v0.1.0
 
 Secretos: `GH_TOKEN` (opcional; sin él el release no commitea `CHANGELOG.md`/`package.json`), `MFE_DISPATCH_TOKEN`
 (Contents: write sobre el shell, solo si se enciende el aviso). La publicación usa `GITHUB_TOKEN`.
+
+Con el plan Free de GitHub, las variables y los secretos de organización no llegan a repos privados. Al pasar este
+repo a privado, para volver a encender el CI hay que cargar en el propio repo `ACTIONS_ON_PRIVATE=true` y los secretos que se usen (`GH_TOKEN`, `MFE_DISPATCH_TOKEN`) (o
+subir de plan). El apagado por defecto no depende de esa carga.
