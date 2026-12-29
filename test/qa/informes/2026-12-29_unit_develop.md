@@ -29,3 +29,15 @@ Ninguno abierto.
 ## Veredicto
 
 APROBADO CON OBSERVACIONES: todo en verde en la última corrida; pendiente lo listado arriba.
+
+## Segunda corrida: correcciones de revisión
+
+Rama / commit: develop / 2e61f03. Mismo entorno que la corrida anterior.
+
+Cambio verificado: las librerías de konnectere pasan a `@konnectere/*` en npmjs y se ajusta la documentación.
+
+install --frozen-lockfile desde limpio en verde; build:remote y presupuesto de tamaño en verde; typecheck, format check y build en verde. `pnpm audit --prod`: sin vulnerabilidades conocidas.
+
+Totales: 9 pasaron, 0 fallaron, de 9 (2 archivos; líneas 100%). Lint: sin errores ni advertencias.
+
+Veredicto: APROBADO CON OBSERVACIONES. Siguen abiertas las observaciones de la primera corrida.
