@@ -1,0 +1,160 @@
+# Plantilla TekoApp Backoffice: CI para apps web (Vite). Copiada por scripts/sync-templates.mjs.
+# Minutos de Actions (plan Free): PRs y ramas largas únicamente (sin duplicar push+PR), `verify` corre siempre (también en cambios solo-docs),
+# se cancela la corrida anterior de la misma ref y el cache de pnpm viene de setup-node.
+name: CI
+
+on:
+  push:
+    branches: [master, qa, develop, 'release/**', 'hotfix/**']
+  # Sin paths-ignore a propósito (ni en push ni en PR): un check requerido que no corre deja el PR bloqueado.
+  pull_request:
+    branches: [master, qa, develop]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: read
+  pull-requests: write
+  actions: read
+
+jobs:
+  # Seguridad y calidad (ADR 0014): gitleaks, Trivy fs y jscpd siempre; CodeQL, dependency-review, subida SARIF y
+  # SonarCloud con toggles (públicos o variable del repo). Detalle en security.yml.
+  security:
+    uses: ./.github/workflows/security.yml
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+      pull-requests: write
+    secrets: inherit
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@tekoapp'
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+      # Falla ante vulnerabilidades altas o críticas (incluye devDependencies). Un advisory sin fix se
+      # ignora de forma justificada: ver SECURITY.md (auditConfig.ignoreGhsas).
+      - name: Auditoría de dependencias
+        run: pnpm audit --audit-level=high --prod=false
+      - name: Formato
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Test (cobertura)
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: Build remote (Module Federation)
+        run: pnpm build:remote
+      # Presupuesto de bundle (opcional): se activa al agregar bundle-budget.json y scripts/check-bundle-size.mjs.
+      - name: Presupuesto de bundle
+        id: bundle
+        if: hashFiles('bundle-budget.json') != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base_args=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            run_id="$(gh run list --workflow CI --branch "${{ github.base_ref }}" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)"
+            if [ -n "$run_id" ] && gh run download "$run_id" -n "bundle-size-${{ github.base_ref }}" -D .bundle-base 2>/dev/null; then
+              base_args="--base .bundle-base/bundle-size.json"
+            fi
+          fi
+          # shellcheck disable=SC2086
+          node scripts/check-bundle-size.mjs --out bundle-size.json --markdown-out bundle-report.md $base_args
+      - name: Publicar reporte de bundle
+        if: always() && hashFiles('bundle-report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat bundle-report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            marker='<!-- teko-backoffice-bundle-size -->'
+            id="$(gh api "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" --paginate --jq "[.[] | select(.body | contains(\"$marker\"))][0].id // empty" || true)"
+            if [ -n "$id" ]; then
+              gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$id" -F body=@bundle-report.md >/dev/null || true
+            else
+              gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" -F body=@bundle-report.md >/dev/null || true
+            fi
+          fi
+      - name: Guardar tamaños de la rama (referencia para los PRs)
+        # Sólo ramas largas: el nombre del artefacto no admite '/' (release/**, hotfix/**).
+        if: github.event_name == 'push' && contains(fromJSON('["master","qa","develop"]'), github.ref_name) && hashFiles('bundle-size.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: bundle-size-${{ github.ref_name }}
+          path: bundle-size.json
+          retention-days: 30
+      - name: Fallar si se excede el presupuesto
+        if: steps.bundle.outcome == 'failure'
+        run: exit 1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: '**/coverage'
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # E2E (Playwright): sólo en PRs y en push a qa/master, y sólo si el repo tiene playwright.config.*.
+  e2e:
+    needs: verify
+    if: github.event_name == 'pull_request' || github.ref_name == 'qa' || github.ref_name == 'master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Detectar Playwright
+        id: detect
+        run: echo "enabled=$(ls playwright.config.* >/dev/null 2>&1 && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v6
+        if: steps.detect.outputs.enabled == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.detect.outputs.enabled == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@tekoapp'
+      - name: Instalar dependencias
+        if: steps.detect.outputs.enabled == 'true'
+        run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+      - name: Cache de navegadores de Playwright
+        if: steps.detect.outputs.enabled == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Instalar navegadores
+        if: steps.detect.outputs.enabled == 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Pruebas E2E
+        if: steps.detect.outputs.enabled == 'true'
+        run: pnpm exec playwright test
+      - uses: actions/upload-artifact@v7
+        if: always() && steps.detect.outputs.enabled == 'true'
+        with:
+          name: playwright-report
+          path: playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
