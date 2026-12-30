@@ -21,7 +21,7 @@ function buildNavigation(locale: string): NavItem[] {
       id: 'operations',
       label: (others[locale] ?? es)?.['nav.group'] ?? 'Operación',
       path: BASE_PATH,
-      icon: 'briefcase',
+      icon: 'activity',
       order: 100,
       permission: PAGE_PERMISSION,
       children: generatedNavigation(locale),
