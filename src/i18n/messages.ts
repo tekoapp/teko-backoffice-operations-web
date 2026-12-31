@@ -2,6 +2,7 @@ import { defineMessages, type Messages } from '@konnectere/ui';
 
 const es = {
   'nav.group': 'Operación',
+  'palette.users': 'Usuarios',
   'page.title': 'Panel',
   'page.description': 'Resumen de la actividad y de las colas pendientes.',
   'page.period': 'Período del {from} al {to}',
@@ -48,6 +49,7 @@ const es = {
 
 const en: Record<keyof typeof es, string> = {
   'nav.group': 'Operations',
+  'palette.users': 'Users',
   'page.title': 'Dashboard',
   'page.description': 'Overview of activity and pending queues.',
   'page.period': 'From {from} to {to}',

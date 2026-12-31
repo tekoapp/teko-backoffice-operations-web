@@ -8,6 +8,8 @@ import {
 } from './generated';
 import { operationsMessages } from './i18n/messages';
 import { DashboardPage } from './dashboard/DashboardPage';
+import type { PaletteContribution } from './palette';
+import { userSearchProvider } from './users/search-provider';
 import { PAGE_PERMISSION, PAYMENTS_AUDIT_PERMISSION } from './permissions';
 
 export const BASE_PATH = '/operations';
@@ -30,7 +32,14 @@ function buildNavigation(locale: string): NavItem[] {
 }
 
 /** Manifest del MFE `operations` (basePath `/operations`, BFF `/api/operations/v1`). */
-export const operationsModule: KonnectereModule = defineModule({
+const palette: PaletteContribution = {
+  keywords: {
+    operations: ['panel', 'dashboard', 'resumen', 'actividad', 'colas', 'métricas', 'overview'],
+  },
+  searchProviders: [userSearchProvider],
+};
+
+const manifest: KonnectereModule = defineModule({
   id: 'operations',
   displayName: 'Operación',
   version: __MODULE_VERSION__,
@@ -42,12 +51,20 @@ export const operationsModule: KonnectereModule = defineModule({
     setHttpClient(ctx.http);
     initGenerated(ctx);
     // El manifest se crea al importar (sin locale): al iniciar se re-etiqueta la navegación.
-    operationsModule.navigation.splice(
+    manifest.navigation.splice(
       0,
-      operationsModule.navigation.length,
+      manifest.navigation.length,
       ...buildNavigation(ctx.i18n?.locale ?? DEFAULT_LOCALE),
     );
   },
 });
+
+/** El manifest con su aporte al buscador global. */
+export const operationsModule: KonnectereModule & { palette: PaletteContribution } = Object.assign(
+  manifest,
+  {
+    palette,
+  },
+);
 
 export default operationsModule;
