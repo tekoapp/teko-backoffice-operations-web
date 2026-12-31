@@ -1,3 +1,9 @@
+## [0.2.0-beta.5](https://github.com/tekoapp/teko-backoffice-operations-web/compare/v0.2.0-beta.4...v0.2.0-beta.5) (2026-12-31)
+
+### Features
+
+* buscar profesionales en el buscador global y traducir los estados ([#9](https://github.com/tekoapp/teko-backoffice-operations-web/issues/9)) ([3fd8f0e](https://github.com/tekoapp/teko-backoffice-operations-web/commit/3fd8f0e66524d51ed609768ae483e7b33fb6b677))
+
 ## [0.2.0-beta.4](https://github.com/tekoapp/teko-backoffice-operations-web/compare/v0.2.0-beta.3...v0.2.0-beta.4) (2026-12-31)
 
 ### Features
