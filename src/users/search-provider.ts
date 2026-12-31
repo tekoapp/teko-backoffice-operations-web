@@ -1,4 +1,5 @@
 import { getHttpClient } from '../api/client';
+import { statusLabel } from '../i18n/status-label';
 import type { PaletteSearchProvider } from '../palette';
 
 interface UserMatch {
@@ -28,7 +29,7 @@ export const userSearchProvider: PaletteSearchProvider = {
     return data.map((user) => ({
       id: user.referenceId,
       title: `${user.firstName} ${user.lastName}`.trim(),
-      subtitle: `${user.email} · ${user.status}`,
+      subtitle: `${user.email} · ${statusLabel('user', user.status)}`,
       copyText: user.email,
     }));
   },

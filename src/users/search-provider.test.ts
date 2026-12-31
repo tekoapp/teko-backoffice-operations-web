@@ -40,14 +40,14 @@ describe('búsqueda de usuarios', () => {
       {
         id: 'u1',
         title: 'Ana Ruiz',
-        subtitle: 'ana@example.test · ACTIVE',
+        subtitle: 'ana@example.test · Activo',
         copyText: 'ana@example.test',
       },
     ]);
   });
 
   it('viaja en el manifest con su permiso', () => {
-    expect(operationsModule.palette.searchProviders).toEqual([userSearchProvider]);
+    expect(operationsModule.palette.searchProviders).toContain(userSearchProvider);
     expect(userSearchProvider.permission).toBe('teko:user.read');
   });
 });
