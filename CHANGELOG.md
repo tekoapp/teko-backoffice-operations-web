@@ -1,3 +1,9 @@
+## [0.2.0-beta.4](https://github.com/tekoapp/teko-backoffice-operations-web/compare/v0.2.0-beta.3...v0.2.0-beta.4) (2026-12-31)
+
+### Features
+
+* buscar usuarios desde el buscador global ([#8](https://github.com/tekoapp/teko-backoffice-operations-web/issues/8)) ([9100f89](https://github.com/tekoapp/teko-backoffice-operations-web/commit/9100f899a7ed830e015cb3e0260e92c80c2fdd86))
+
 ## [0.2.0-beta.3](https://github.com/tekoapp/teko-backoffice-operations-web/compare/v0.2.0-beta.2...v0.2.0-beta.3) (2026-12-31)
 
 ### Bug Fixes
