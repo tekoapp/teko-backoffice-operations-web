@@ -10,6 +10,7 @@ import { operationsMessages } from './i18n/messages';
 import { DashboardPage } from './dashboard/DashboardPage';
 import type { PaletteContribution } from './palette';
 import { userSearchProvider } from './users/search-provider';
+import { professionalSearchProvider } from './professionals/search-provider';
 import { PAGE_PERMISSION, PAYMENTS_AUDIT_PERMISSION } from './permissions';
 
 export const BASE_PATH = '/operations';
@@ -36,7 +37,7 @@ const palette: PaletteContribution = {
   keywords: {
     operations: ['panel', 'dashboard', 'resumen', 'actividad', 'colas', 'métricas', 'overview'],
   },
-  searchProviders: [userSearchProvider],
+  searchProviders: [userSearchProvider, professionalSearchProvider],
 };
 
 const manifest: KonnectereModule = defineModule({
