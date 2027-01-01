@@ -1,3 +1,9 @@
+## [0.2.0-beta.6](https://github.com/tekoapp/teko-backoffice-operations-web/compare/v0.2.0-beta.5...v0.2.0-beta.6) (2027-01-01)
+
+### Features
+
+* pantalla de usuarios con restablecimiento de MFA ([#10](https://github.com/tekoapp/teko-backoffice-operations-web/issues/10)) ([eebcb4c](https://github.com/tekoapp/teko-backoffice-operations-web/commit/eebcb4c6f1251246203f5871491856c3579f4ded))
+
 ## [0.2.0-beta.5](https://github.com/tekoapp/teko-backoffice-operations-web/compare/v0.2.0-beta.4...v0.2.0-beta.5) (2026-12-31)
 
 ### Features
