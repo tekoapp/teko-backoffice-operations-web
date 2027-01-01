@@ -1,3 +1,9 @@
+## [0.2.0-beta.7](https://github.com/tekoapp/teko-backoffice-operations-web/compare/v0.2.0-beta.6...v0.2.0-beta.7) (2027-01-01)
+
+### Bug Fixes
+
+* **nav:** que la entrada de usuarios no oculte el panel ([#11](https://github.com/tekoapp/teko-backoffice-operations-web/issues/11)) ([8913293](https://github.com/tekoapp/teko-backoffice-operations-web/commit/89132932f919790b8d6bc3712df7ee9ade45273a))
+
 ## [0.2.0-beta.6](https://github.com/tekoapp/teko-backoffice-operations-web/compare/v0.2.0-beta.5...v0.2.0-beta.6) (2027-01-01)
 
 ### Features
