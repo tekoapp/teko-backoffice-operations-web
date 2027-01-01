@@ -11,6 +11,7 @@ tendencia de pagos. Ver [docs/dashboard.md](docs/dashboard.md).
 - `src/api/client.ts`: cliente HTTP con base `/api/operations/v1` (core-bff).
 - `src/i18n/messages.ts`: textos es/en (namespace `operations`).
 - `src/dashboard/`: pantalla del Panel, consultas y tipos del contrato.
+- `src/users/`: pantalla de usuarios (búsqueda y restablecer MFA) y su aporte al buscador. Ver [docs/users.md](docs/users.md).
 - `src/generated/`: salida de `pnpm knx:crud` (marcador vacío hasta usarlo).
 
 ## Correr en local
