@@ -57,6 +57,22 @@ const es = {
   'trends.count': 'Cantidad',
   'trends.amount': 'Monto',
   'trends.empty': 'Sin pagos en el período',
+  'nav.users': 'Usuarios',
+  'users.title': 'Usuarios',
+  'users.description': 'Buscá una cuenta por nombre o correo para darle soporte.',
+  'users.search': 'Nombre o correo',
+  'users.hint': 'Escribí al menos {min} caracteres.',
+  'users.empty': 'No encontramos usuarios',
+  'users.resetMfa': 'Restablecer MFA',
+  'mfaReset.title': 'Restablecer la verificación en dos pasos',
+  'mfaReset.description':
+    '{email} va a poder entrar solo con su contraseña hasta que la vuelva a activar. Se cierran sus sesiones y le avisamos por correo. Verificá su identidad antes de continuar.',
+  'mfaReset.reason': 'Motivo',
+  'mfaReset.reasonHint': 'Queda en la auditoría. Entre {min} y {max} caracteres.',
+  'mfaReset.cancel': 'Cancelar',
+  'mfaReset.confirm': 'Restablecer',
+  'mfaReset.done': 'Se restableció la verificación en dos pasos de {email}.',
+  'mfaReset.error': 'No se pudo restablecer. Probá de nuevo.',
 } satisfies Messages;
 
 const en: Record<keyof typeof es, string> = {
@@ -116,6 +132,22 @@ const en: Record<keyof typeof es, string> = {
   'trends.count': 'Count',
   'trends.amount': 'Amount',
   'trends.empty': 'No payments in the period',
+  'nav.users': 'Users',
+  'users.title': 'Users',
+  'users.description': 'Search an account by name or email to support it.',
+  'users.search': 'Name or email',
+  'users.hint': 'Type at least {min} characters.',
+  'users.empty': 'No users found',
+  'users.resetMfa': 'Reset MFA',
+  'mfaReset.title': 'Reset two-step verification',
+  'mfaReset.description':
+    '{email} will sign in with the password only until they turn it on again. Their sessions are closed and they get an email. Verify their identity first.',
+  'mfaReset.reason': 'Reason',
+  'mfaReset.reasonHint': 'Kept in the audit log. Between {min} and {max} characters.',
+  'mfaReset.cancel': 'Cancel',
+  'mfaReset.confirm': 'Reset',
+  'mfaReset.done': 'Two-step verification of {email} was reset.',
+  'mfaReset.error': 'It could not be reset. Try again.',
 };
 
 /** Catálogo del módulo: el namespace es su `id`, así el shell re-traduce el menú al cambiar de idioma. */
