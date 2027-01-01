@@ -1,3 +1,9 @@
+## [0.2.0-beta.8](https://github.com/tekoapp/teko-backoffice-operations-web/compare/v0.2.0-beta.7...v0.2.0-beta.8) (2027-01-01)
+
+### Bug Fixes
+
+* **deps:** actualizar minimatch a una versión sin la alerta de Dependabot ([#12](https://github.com/tekoapp/teko-backoffice-operations-web/issues/12)) ([3bf20d7](https://github.com/tekoapp/teko-backoffice-operations-web/commit/3bf20d79bd8803a01191b3db70914c4cca978975))
+
 ## [0.2.0-beta.7](https://github.com/tekoapp/teko-backoffice-operations-web/compare/v0.2.0-beta.6...v0.2.0-beta.7) (2027-01-01)
 
 ### Bug Fixes
