@@ -34,16 +34,16 @@ function buildNavigation(locale: string): NavItem[] {
       icon: 'activity',
       order: 100,
       permission: PAGE_PERMISSION,
-      children: [
-        {
-          id: 'operations-users',
-          label: messages?.['nav.users'] ?? 'Usuarios',
-          path: `${BASE_PATH}/users`,
-          icon: 'users',
-          permission: USER_READ_PERMISSION,
-        },
-        ...generatedNavigation(locale),
-      ],
+      children: generatedNavigation(locale),
+    },
+    // Entrada propia y no hija: un grupo sin hijas visibles se oculta, y el panel no exige leer usuarios.
+    {
+      id: 'operations-users',
+      label: messages?.['nav.users'] ?? 'Usuarios',
+      path: `${BASE_PATH}/users`,
+      icon: 'users',
+      order: 110,
+      permission: USER_READ_PERMISSION,
     },
   ];
 }

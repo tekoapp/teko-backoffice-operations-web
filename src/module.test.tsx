@@ -31,6 +31,19 @@ describe('manifest operationsModule', () => {
     expect(operationsModule.permissions).toContain('teko:dashboard.read');
   });
 
+  it('el panel y los usuarios son entradas independientes, cada una con su permiso', () => {
+    expect(
+      operationsModule.navigation.map(({ path, permission, children }) => ({
+        path,
+        permission,
+        children: children?.length ?? 0,
+      })),
+    ).toEqual([
+      { path: '/operations', permission: 'teko:dashboard.read', children: 0 },
+      { path: '/operations/users', permission: 'teko:user.read', children: 0 },
+    ]);
+  });
+
   it('al iniciar usa el cliente HTTP con base /api/operations/v1', async () => {
     await operationsModule.init?.(context('es'));
 
